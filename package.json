@@ -1,0 +1,14 @@
+{
+  "name": "hydrogen-subsidy-calculator",
+  "version": "2.0.0",
+  "private": true,
+  "description": "2026—2029氢能综合应用试点积分与补贴计算器",
+  "scripts": {
+    "test": "node tests.js",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^7.1.2"
+  }
+}
