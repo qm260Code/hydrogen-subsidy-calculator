@@ -1,0 +1,244 @@
+<view class="page-root">
+  <view class="site-header">
+    <view class="app-brand" aria-label="氢能测算工具">
+      <text class="app-brand-name">氢能测算工具</text>
+      <text class="app-brand-subtitle">Hydrogen Calculator</text>
+    </view>
+    <button class="help-button" bindtap="openPolicy" aria-label="查看政策口径说明">政策说明</button>
+  </view>
+
+  <view class="hero">
+    <text class="eyebrow">2026—2029 氢能综合应用试点</text>
+    <text class="hero-title">积分与补贴计算器</text>
+    <text class="hero-description">覆盖六类应用场景，计算过程仅在当前微信中完成，输入数据不会上传。</text>
+  </view>
+
+  <scroll-view class="scene-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="scene-tabs">
+      <button
+        wx:for="{{sceneTabs}}"
+        wx:key="key"
+        class="scene-tab {{item.key === activeSceneKey ? 'is-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="handleSceneTap"
+        aria-label="切换到{{item.title}}"
+      >
+        <text class="scene-number">{{item.number}}</text>
+        <text class="scene-tab-title">{{item.title}}</text>
+      </button>
+    </view>
+  </scroll-view>
+
+  <view class="content-shell">
+    <view class="scene-heading">
+      <text class="scene-kicker">{{scene.kicker}}</text>
+      <text class="scene-title">{{scene.title}}</text>
+      <text class="scene-description">{{scene.description}}</text>
+    </view>
+
+    <view class="section-card form-card">
+      <view class="section-header">
+        <view>
+          <text class="step-label">01</text>
+          <text class="section-title">项目与核算数据</text>
+        </view>
+        <button class="text-button" bindtap="handleLoadExample">载入示例</button>
+      </view>
+
+      <block wx:for="{{groups}}" wx:key="key" wx:for-item="group">
+        <view wx:if="{{group.visible}}" class="form-group">
+          <text class="group-title">{{group.title}}</text>
+
+          <block wx:for="{{group.fields}}" wx:key="key" wx:for-item="field">
+            <view wx:if="{{field.visible && field.isCheckbox}}" class="field switch-field">
+              <view class="switch-copy">
+                <text class="field-label">{{field.label}}<text wx:if="{{field.required}}" class="required-mark"> *</text></text>
+                <text wx:if="{{field.help}}" class="field-help">{{field.help}}</text>
+              </view>
+              <switch
+                color="#007bc0"
+                checked="{{field.value}}"
+                data-name="{{field.name}}"
+                bindchange="handleSwitchChange"
+                aria-label="{{field.label}}"
+              />
+            </view>
+
+            <view wx:elif="{{field.visible && field.isSelect}}" class="field">
+              <text class="field-label">{{field.label}}<text wx:if="{{field.required}}" class="required-mark"> *</text></text>
+              <picker
+                mode="selector"
+                range="{{field.optionLabels}}"
+                value="{{field.optionIndex}}"
+                data-name="{{field.name}}"
+                bindchange="handlePickerChange"
+              >
+                <view class="form-select">
+                  <text>{{field.optionLabel}}</text>
+                  <text class="select-arrow">⌄</text>
+                </view>
+              </picker>
+              <text wx:if="{{field.help}}" class="field-help">{{field.help}}</text>
+            </view>
+
+            <view wx:elif="{{field.visible && field.isNumber}}" class="field">
+              <text class="field-label">{{field.label}}<text wx:if="{{field.required}}" class="required-mark"> *</text></text>
+              <view class="input-shell">
+                <input
+                  class="form-input"
+                  type="{{field.inputType}}"
+                  value="{{field.value}}"
+                  placeholder="请输入"
+                  data-name="{{field.name}}"
+                  bindinput="handleInput"
+                  confirm-type="done"
+                  aria-label="{{field.label}}"
+                />
+                <text wx:if="{{field.unit}}" class="input-unit">{{field.unit}}</text>
+              </view>
+              <text wx:if="{{field.help}}" class="field-help">{{field.help}}</text>
+            </view>
+          </block>
+        </view>
+      </block>
+
+      <view class="form-actions">
+        <button class="button button-primary" bindtap="handleCalculate">计算积分与补贴</button>
+        <button class="button button-secondary" bindtap="handleReset">重置</button>
+      </view>
+    </view>
+
+    <view id="result-panel" class="section-card result-card">
+      <view class="section-header">
+        <view>
+          <text class="step-label">02</text>
+          <text class="section-title">核算结果</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!result}}" class="empty-state">
+        <text class="empty-symbol">∑</text>
+        <text class="empty-title">等待计算</text>
+        <text class="empty-description">填写核算数据并点击“计算积分与补贴”，这里将展示积分明细、政策校验和预估奖励。</text>
+      </view>
+
+      <view wx:else>
+        <view class="eligibility-banner {{result.eligible ? '' : 'is-ineligible'}}">
+          <text class="eligibility-title">{{result.eligibilityTitle}}</text>
+          <text class="eligibility-summary">{{result.eligibilitySummary}}</text>
+        </view>
+
+        <view class="result-grid">
+          <view class="metric-card">
+            <text class="metric-label">最终可奖励积分</text>
+            <text class="metric-value">{{result.formattedFinalPoints}}<text class="metric-unit"> 分</text></text>
+          </view>
+          <view class="metric-card">
+            <text class="metric-label">预估奖励金额（按 {{result.formattedRewardRate}} 万元/积分）</text>
+            <text class="metric-value money-value">{{result.formattedSubsidy}}</text>
+          </view>
+        </view>
+
+        <view class="result-block">
+          <text class="result-block-title">积分核算明细</text>
+          <view wx:for="{{result.breakdown}}" wx:key="key" class="breakdown-item">
+            <view class="breakdown-copy">
+              <text>{{item.label}}</text>
+              <text wx:if="{{item.detail}}" class="item-detail">{{item.detail}}</text>
+            </view>
+            <text class="breakdown-value">{{item.formattedValue}} {{item.unit}}</text>
+          </view>
+          <view class="breakdown-item total-row">
+            <text>条件校验前原始积分</text>
+            <text class="breakdown-value">{{result.formattedCalculated}} 分</text>
+          </view>
+          <view class="breakdown-item total-row">
+            <text>合规后原始积分</text>
+            <text class="breakdown-value">{{result.formattedRawPoints}} 分</text>
+          </view>
+          <text class="cap-note">{{result.capSummary}}</text>
+        </view>
+
+        <view class="result-block">
+          <text class="result-block-title">政策条件校验</text>
+          <view wx:for="{{result.checks}}" wx:key="key" class="check-item {{item.statusClass}}">
+            <text class="check-status">{{item.symbol}}</text>
+            <view class="check-copy">
+              <text class="check-label">{{item.label}}</text>
+              <text class="item-detail">{{item.detail}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="result-block">
+          <text class="result-block-title">建议准备的证明材料</text>
+          <view wx:for="{{result.materials}}" wx:key="key" class="material-item">
+            <text class="material-bullet">—</text>
+            <text>{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card history-card">
+      <view class="section-header">
+        <view>
+          <text class="step-label">03</text>
+          <text class="section-title">本地计算记录</text>
+        </view>
+        <button class="text-button danger-text" bindtap="handleClearHistory">清空记录</button>
+      </view>
+
+      <text wx:if="{{!history.length}}" class="history-empty">暂无记录。最近 20 条结果只保存在当前微信中。</text>
+      <view wx:else>
+        <view wx:for="{{history}}" wx:key="id" class="history-item">
+          <view class="history-topline">
+            <text class="history-scene">{{item.scene}}</text>
+            <text class="history-status {{item.eligible ? 'is-eligible' : ''}}">{{item.eligible ? '合规' : '不合规'}}</text>
+          </view>
+          <text class="history-meta">{{item.yearLabel}} · {{item.timestampLabel}}</text>
+          <view class="history-metrics">
+            <view><text class="history-value">{{item.formattedPoints}} 分</text><text class="history-meta">最终积分</text></view>
+            <view><text class="history-value">{{item.formattedSubsidy}}</text><text class="history-meta">按 {{item.formattedRewardRate}} 万元/积分</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="site-footer">
+    <view>
+      <text class="footer-title">氢能应用场景积分与补贴计算器</text>
+      <text class="developer-credit">Developed By Tommo</text>
+    </view>
+    <text>计算结果仅供项目测算与申报准备参考</text>
+  </view>
+
+  <view wx:if="{{showPolicy}}" class="policy-modal">
+    <view class="policy-backdrop" bindtap="closePolicy"></view>
+    <view class="policy-panel" catchtap="noop">
+      <view class="policy-header">
+        <text class="policy-title">政策口径说明</text>
+        <button class="close-button" bindtap="closePolicy" aria-label="关闭政策口径说明">×</button>
+      </view>
+      <scroll-view class="policy-body" scroll-y>
+        <text class="policy-section-title">已确认的计算口径</text>
+        <view class="policy-list">
+          <text>1. 工业场景采用分段累进积分，不对全部用氢量套用最终档位。</text>
+          <text>2. 工业场景按百吨向下取整；氢冶金基础量与可再生氢加分分别取整。</text>
+          <text>3. 燃料电池汽车供氢积分不向下取整，允许小数积分。</text>
+          <text>4. 车辆 1.1 倍加成适用于续驶里程超过 600km 的冷链车，或 31 吨以上货运车。</text>
+          <text>5. 积分上限按企业整个试点期累计值核减。</text>
+          <text>6. 试点目标仅预警；明确的准入、申报及技术条件不满足时，奖励积分按 0 处理。</text>
+          <text>7. 创新动力装备及项目按额定功率核算，并执行单件、单架或单项目积分上限。</text>
+          <text>8. 电子、制药等项目按可再生氢应用量分段累进核算。</text>
+          <text>9. 每积分补贴金额为可编辑估算参数，默认采用原则上 8 万元/积分。</text>
+        </view>
+        <view class="info-callout">
+          <text class="callout-title">重要说明</text>
+          <text>本工具输出为政策口径下的预估值，不代表主管部门最终审核或拨付金额。申报时应以最新正式文件、主管部门解释及实际证明材料为准。</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

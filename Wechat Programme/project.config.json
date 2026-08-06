@@ -1,0 +1,15 @@
+{
+  "appid": "wx03131cdf0fad70b4",
+  "compileType": "miniprogram",
+  "projectname": "hydrogen-subsidy-calculator",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false,
+    "checkInvalidKey": true
+  },
+  "condition": {},
+  "simulatorPluginLibVersion": {}
+}
