@@ -175,11 +175,11 @@ async function loadUsers() {
 elements.loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!elements.loginForm.reportValidity()) return;
-  setFormBusy(elements.loginForm, true);
-  setMessage(elements.loginMessage, "");
   const formData = new FormData(elements.loginForm);
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
+  setFormBusy(elements.loginForm, true);
+  setMessage(elements.loginMessage, "");
 
   try {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -239,9 +239,9 @@ elements.refreshUsers.addEventListener("click", loadUsers);
 elements.createUserForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!elements.createUserForm.reportValidity()) return;
+  const formData = new FormData(elements.createUserForm);
   setFormBusy(elements.createUserForm, true);
   setMessage(elements.adminMessage, "");
-  const formData = new FormData(elements.createUserForm);
 
   try {
     await invokeAdminFunction({
