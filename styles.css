@@ -114,13 +114,17 @@ button {
 }
 
 .header-link {
-  margin-left: auto;
+  margin-left: 0;
   padding: calc(var(--space-unit) * 1.5) calc(var(--space-unit) * 2);
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--bosch-blue-dark);
   font-weight: var(--font-weight-bold);
+}
+
+.header-bar > #help-button {
+  margin-left: auto;
 }
 
 .header-link:hover,
@@ -799,6 +803,185 @@ button:focus-visible {
   color: var(--color-text);
 }
 
+.auth-shell[hidden],
+.auth-loading[hidden],
+.auth-form[hidden],
+.admin-panel[hidden],
+.account-controls[hidden] {
+  display: none;
+}
+
+body.auth-pending .skip-link,
+body.auth-pending .site-header,
+body.auth-pending .app-shell,
+body.auth-pending .drawer,
+body.auth-pending .admin-panel,
+body.auth-pending .site-footer {
+  display: none;
+}
+
+.auth-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: calc(var(--space-unit) * 3);
+  background:
+    linear-gradient(135deg, rgb(0 123 192 / 8%), transparent 55%),
+    var(--color-background-alt);
+}
+
+.auth-card {
+  width: min(480px, 100%);
+  padding: calc(var(--space-unit) * 5);
+  border-top: 6px solid var(--bosch-blue);
+  background: var(--color-background);
+}
+
+.auth-heading {
+  margin-bottom: calc(var(--space-unit) * 4);
+}
+
+.auth-heading h1 {
+  margin-bottom: var(--space-unit);
+  font-size: 32px;
+}
+
+.auth-heading p,
+.auth-loading {
+  color: var(--color-muted);
+}
+
+.auth-form {
+  display: grid;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.auth-form .info-callout {
+  margin-top: 0;
+}
+
+.form-message {
+  min-height: 22px;
+  margin: 0;
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+.form-message[data-kind="success"] {
+  color: #246000;
+}
+
+.account-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+  margin-left: auto;
+}
+
+.account-name {
+  max-width: 260px;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-controls + #help-button {
+  margin-left: 0;
+}
+
+.admin-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--space-unit) * 3);
+}
+
+.admin-panel-card {
+  position: relative;
+  z-index: 1;
+  width: min(1080px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-top: 6px solid var(--bosch-blue);
+  background: var(--color-background);
+}
+
+.admin-panel-body {
+  padding: calc(var(--space-unit) * 3);
+}
+
+.admin-create-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--space-unit) * 2);
+  padding-bottom: calc(var(--space-unit) * 3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-create-action,
+.admin-create-form .form-message {
+  grid-column: 1 / -1;
+}
+
+.admin-create-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 2);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.admin-create-action code {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.admin-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: calc(var(--space-unit) * 3) 0 calc(var(--space-unit) * 2);
+}
+
+.admin-list-heading h3 {
+  margin: 0;
+}
+
+.admin-user-list {
+  display: grid;
+  gap: var(--space-unit);
+}
+
+.admin-user-item {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 0.7fr 0.8fr;
+  gap: calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 2);
+  border-left: 4px solid var(--bosch-blue);
+  background: var(--color-background-alt);
+}
+
+.admin-user-item span,
+.admin-user-item strong {
+  display: block;
+}
+
+.admin-user-item span {
+  margin-bottom: 4px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.admin-user-item strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
 @media (max-width: 1120px) {
   :root {
     --sidebar-width: 248px;
@@ -826,6 +1009,24 @@ button:focus-visible {
 
   .header-title {
     display: none;
+  }
+
+  .header-brand-logo {
+    padding-right: calc(var(--space-unit) * 2);
+  }
+
+  .account-name {
+    display: none;
+  }
+
+  .account-controls {
+    margin-left: auto;
+  }
+
+  .account-controls .header-link,
+  #help-button {
+    padding: var(--space-unit);
+    font-size: 13px;
   }
 
   .app-shell {
@@ -906,6 +1107,37 @@ button:focus-visible {
 
   .site-footer {
     display: grid;
+  }
+
+  .auth-shell {
+    padding: calc(var(--space-unit) * 2);
+  }
+
+  .auth-card {
+    padding: calc(var(--space-unit) * 3);
+  }
+
+  .auth-heading h1 {
+    font-size: 26px;
+  }
+
+  .admin-panel {
+    padding: var(--space-unit);
+  }
+
+  .admin-panel-card {
+    width: 100%;
+    max-height: 96vh;
+  }
+
+  .admin-create-form,
+  .admin-user-item {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-create-action {
+    align-items: stretch;
+    flex-direction: column;
   }
 }
 

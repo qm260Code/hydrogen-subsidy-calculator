@@ -7,8 +7,51 @@
     <title>氢能应用场景积分与补贴计算器</title>
     <link rel="stylesheet" href="styles.css">
   </head>
-  <body>
+  <body class="auth-pending">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <section id="auth-root" class="auth-shell" aria-live="polite">
+      <div class="auth-card">
+        <div class="auth-heading">
+          <span class="eyebrow">Hydrogen Policy Tools</span>
+          <h1>登录氢能测算工具</h1>
+          <p>仅限管理员已录入的人员使用。</p>
+        </div>
+
+        <div id="auth-loading" class="auth-loading">正在检查登录状态…</div>
+
+        <form id="login-form" class="auth-form" hidden>
+          <div class="field field-wide">
+            <label for="login-email">邮箱</label>
+            <input id="login-email" class="form-input" name="email" type="email" autocomplete="username" required>
+          </div>
+          <div class="field field-wide">
+            <label for="login-password">密码</label>
+            <input id="login-password" class="form-input" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p id="login-message" class="form-message" role="alert"></p>
+          <button class="btn-primary" type="submit">登录</button>
+        </form>
+
+        <form id="password-form" class="auth-form" hidden>
+          <div class="info-callout">
+            <strong>首次登录需要修改密码</strong>
+            <p>新密码至少10位，并同时包含大写字母、小写字母和数字。</p>
+          </div>
+          <div class="field field-wide">
+            <label for="new-password">新密码</label>
+            <input id="new-password" class="form-input" name="password" type="password" autocomplete="new-password" minlength="10" required>
+          </div>
+          <div class="field field-wide">
+            <label for="confirm-password">确认新密码</label>
+            <input id="confirm-password" class="form-input" name="confirm_password" type="password" autocomplete="new-password" minlength="10" required>
+          </div>
+          <p id="password-message" class="form-message" role="alert"></p>
+          <button class="btn-primary" type="submit">修改密码并重新登录</button>
+        </form>
+      </div>
+    </section>
+
     <header class="site-header">
       <div class="supergraphic" aria-hidden="true"></div>
       <div class="header-bar">
@@ -30,6 +73,11 @@
           </svg>
         </a>
         <div class="header-title">Hydrogen Policy Tools</div>
+        <div id="account-controls" class="account-controls" hidden>
+          <span id="account-name" class="account-name"></span>
+          <button id="open-admin" class="header-link" type="button" hidden>人员管理</button>
+          <button id="logout-button" class="header-link" type="button">退出登录</button>
+        </div>
         <button id="help-button" class="header-link" type="button" aria-expanded="false" aria-controls="policy-notes">政策口径</button>
       </div>
     </header>
@@ -133,6 +181,46 @@
       </div>
     </aside>
 
+    <aside id="admin-panel" class="admin-panel" hidden>
+      <div class="drawer-backdrop" data-close-admin></div>
+      <section class="admin-panel-card" role="dialog" aria-modal="true" aria-labelledby="admin-panel-title">
+        <div class="drawer-header">
+          <div>
+            <span class="eyebrow">Administrator</span>
+            <h2 id="admin-panel-title">人员管理</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-admin aria-label="关闭人员管理">×</button>
+        </div>
+        <div class="admin-panel-body">
+          <form id="create-user-form" class="admin-create-form">
+            <div class="field">
+              <label for="person-name">姓名<span class="required-mark"> *</span></label>
+              <input id="person-name" class="form-input" name="full_name" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="person-email">邮箱<span class="required-mark"> *</span></label>
+              <input id="person-email" class="form-input" name="email" type="email" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="person-department">部门</label>
+              <input id="person-department" class="form-input" name="department" maxlength="100">
+            </div>
+            <div class="admin-create-action">
+              <span>初始密码：<code>666666</code>，首次登录必须修改。</span>
+              <button class="btn-primary" type="submit">录入人员</button>
+            </div>
+            <p id="admin-message" class="form-message" role="status"></p>
+          </form>
+
+          <div class="admin-list-heading">
+            <h3>已录入人员</h3>
+            <button id="refresh-users" class="text-button" type="button">刷新</button>
+          </div>
+          <div id="admin-user-list" class="admin-user-list"></div>
+        </div>
+      </section>
+    </aside>
+
     <footer class="site-footer">
       <div class="footer-primary">
         <span>氢能应用场景积分与补贴计算器</span>
@@ -143,5 +231,6 @@
 
     <script src="calculator.js"></script>
     <script src="app.js"></script>
+    <script type="module" src="auth.js"></script>
   </body>
 </html>
