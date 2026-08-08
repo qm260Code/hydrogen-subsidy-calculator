@@ -160,6 +160,68 @@ Deno.serve(async (request: Request) => {
     });
   }
 
+  if (action === "repair_user") {
+    const targetUserId = String(body.user_id ?? "").trim();
+    const email = normalizeEmail(body.email);
+    const fullName = String(body.full_name ?? "").trim();
+    const department = String(body.department ?? "").trim();
+
+    if (!isUuid(targetUserId)) return json(request, 400, { error: "人员ID无效" });
+    if (!isEmail(email)) return json(request, 400, { error: "请输入有效邮箱" });
+    if (!fullName || fullName.length > 100) return json(request, 400, { error: "姓名长度应为1至100个字符" });
+    if (department.length > 100) return json(request, 400, { error: "部门长度不能超过100个字符" });
+    if (targetUserId === currentUser.id) return json(request, 400, { error: "不能通过此功能修改管理员账号" });
+
+    const { data: existingProfile, error: existingProfileError } = await adminClient
+      .from("profiles")
+      .select("id")
+      .eq("id", targetUserId)
+      .maybeSingle();
+    if (existingProfileError) return json(request, 500, { error: "无法检查人员档案" });
+    if (existingProfile) return json(request, 400, { error: "该账号已具备人员档案，无需修复" });
+
+    const { data: targetAuth, error: targetAuthError } = await adminClient.auth.admin.getUserById(targetUserId);
+    const targetUser = targetAuth.user;
+    if (targetAuthError || !targetUser) return json(request, 404, { error: "找不到待修复的登录账号" });
+    if (normalizeEmail(targetUser.email) !== email) return json(request, 400, { error: "邮箱与登录账号不匹配" });
+    if (targetUser.app_metadata?.role === "admin") return json(request, 400, { error: "不能通过此功能修改管理员账号" });
+
+    const { error: insertProfileError } = await adminClient.from("profiles").insert({
+      id: targetUserId,
+      email,
+      full_name: fullName,
+      department: department || null,
+      role: "user",
+      active: true,
+      must_change_password: true,
+      created_by: currentUser.id
+    });
+    if (insertProfileError) return json(request, 500, { error: "人员档案修复失败" });
+
+    const { error: updateAuthError } = await adminClient.auth.admin.updateUserById(targetUserId, {
+      password: DEFAULT_USER_PASSWORD,
+      email_confirm: true,
+      app_metadata: { ...targetUser.app_metadata, role: "user", must_change_password: true },
+      user_metadata: { ...targetUser.user_metadata, full_name: fullName, department }
+    });
+    if (updateAuthError) {
+      await adminClient.from("profiles").delete().eq("id", targetUserId);
+      return json(request, 500, { error: "登录账号修复失败，人员档案已回滚" });
+    }
+
+    return json(request, 200, {
+      repaired_user: {
+        id: targetUserId,
+        email,
+        full_name: fullName,
+        department: department || null,
+        role: "user",
+        active: true,
+        must_change_password: true
+      }
+    });
+  }
+
   if (action === "create_user") {
     const email = normalizeEmail(body.email);
     const fullName = String(body.full_name ?? "").trim();
