@@ -155,6 +155,19 @@ function renderUsers(users) {
     appendUserDetail(item, "部门", user.department);
     appendUserDetail(item, "角色", user.role === "admin" ? "管理员" : "用户");
     appendUserDetail(item, "状态", user.active ? (user.must_change_password ? "待首次改密" : "正常") : "已停用");
+    if (user.role !== "admin") {
+      const actions = document.createElement("div");
+      actions.className = "admin-user-actions";
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "admin-user-delete";
+      deleteButton.type = "button";
+      deleteButton.textContent = "删除人员";
+      deleteButton.dataset.deleteUser = user.id;
+      deleteButton.dataset.userName = user.full_name;
+      deleteButton.dataset.userEmail = user.email;
+      actions.append(deleteButton);
+      item.append(actions);
+    }
     elements.adminUserList.append(item);
   });
 }
@@ -235,6 +248,27 @@ elements.adminPanel.addEventListener("click", (event) => {
 });
 
 elements.refreshUsers.addEventListener("click", loadUsers);
+
+elements.adminUserList.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-delete-user]");
+  if (!button || currentProfile?.role !== "admin") return;
+
+  const userId = button.dataset.deleteUser;
+  const userName = button.dataset.userName || "该人员";
+  const userEmail = button.dataset.userEmail || "";
+  if (!window.confirm(`确认删除 ${userName}（${userEmail}）吗？\n删除后该邮箱将无法登录。`)) return;
+
+  button.disabled = true;
+  setMessage(elements.adminMessage, "");
+  try {
+    await invokeAdminFunction({ action: "delete_user", user_id: userId });
+    setMessage(elements.adminMessage, `${userName} 已删除`, "success");
+    await loadUsers();
+  } catch (error) {
+    setMessage(elements.adminMessage, error.message);
+    button.disabled = false;
+  }
+});
 
 elements.createUserForm.addEventListener("submit", async (event) => {
   event.preventDefault();

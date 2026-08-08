@@ -36,6 +36,10 @@ function isEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
+function isUuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 function validateNewPassword(value: unknown) {
   const password = String(value ?? "");
   if (password === DEFAULT_USER_PASSWORD) return "新密码不能继续使用初始密码";
@@ -128,6 +132,32 @@ Deno.serve(async (request: Request) => {
       .order("created_at", { ascending: false });
     if (error) return json(request, 500, { error: error.message });
     return json(request, 200, { users: data ?? [] });
+  }
+
+  if (action === "delete_user") {
+    const targetUserId = String(body.user_id ?? "").trim();
+    if (!isUuid(targetUserId)) return json(request, 400, { error: "人员ID无效" });
+    if (targetUserId === currentUser.id) return json(request, 400, { error: "管理员不能删除自己的账号" });
+
+    const { data: targetProfile, error: targetError } = await adminClient
+      .from("profiles")
+      .select("id,email,full_name,role")
+      .eq("id", targetUserId)
+      .maybeSingle();
+    if (targetError) return json(request, 500, { error: "无法读取目标人员信息" });
+    if (!targetProfile) return json(request, 404, { error: "该人员不存在或已被删除" });
+    if (targetProfile.role === "admin") return json(request, 400, { error: "不能删除管理员账号" });
+
+    const { error: deleteError } = await adminClient.auth.admin.deleteUser(targetUserId);
+    if (deleteError) return json(request, 500, { error: "删除登录账号失败，请稍后重试" });
+
+    return json(request, 200, {
+      deleted_user: {
+        id: targetProfile.id,
+        email: targetProfile.email,
+        full_name: targetProfile.full_name
+      }
+    });
   }
 
   if (action === "create_user") {

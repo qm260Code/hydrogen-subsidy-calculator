@@ -959,7 +959,7 @@ body.auth-pending .site-footer {
 
 .admin-user-item {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr 0.7fr 0.8fr;
+  grid-template-columns: 1fr 1.5fr 1fr 0.7fr 0.8fr auto;
   gap: calc(var(--space-unit) * 2);
   padding: calc(var(--space-unit) * 2);
   border-left: 4px solid var(--bosch-blue);
@@ -980,6 +980,33 @@ body.auth-pending .site-footer {
 .admin-user-item strong {
   overflow-wrap: anywhere;
   font-size: 14px;
+}
+
+.admin-user-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.admin-user-delete {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #c73535;
+  background: #fff;
+  color: #a12626;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-user-delete:hover,
+.admin-user-delete:focus-visible {
+  background: #fff0f0;
+}
+
+.admin-user-delete:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 @media (max-width: 1120px) {
